@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ונטורה סליים</title>
+  <!-- Web3Forms: no template needed, just an access key -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Heebo:wght@300;400;600;700;800&display=swap');
+
+    /* ── Reset & tokens ──────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:   #4ade80;
+      --teal:    #2dd4bf;
+      --purple:  #8b5cf6;
+      --purple2: #a78bfa;
+      --pink:    #f472b6;
+      --bg:      #f8fafc;
+      --surface: #ffffff;
+      --text:    #0f172a;
+      --muted:   #64748b;
+      --border:  #e2e8f0;
+      --radius:  16px;
+      --shadow:  0 4px 20px rgba(0,0,0,.08);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,.14);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      direction: rtl;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── View switching ──────────────────────────────── */
+    /* Each view declares its own display type — no !important fight */
+    .view          { display: none; }
+    #public-view   { display: block; }           /* default visible  */
+    #login-view    { display: flex; }            /* flex for centering */
+    #admin-view    { display: block; }
+
+    /* Override: hide all, then show only the active one */
+    body.show-login  #public-view,
+    body.show-login  #admin-view,
+    body.show-admin  #public-view,
+    body.show-admin  #login-view  { display: none; }
+
+    body.show-login  #login-view  { display: flex; }
+    body.show-admin  #admin-view  { display: block; }
+    /* default (no class) shows #public-view via block above */
+    body:not(.show-login):not(.show-admin) #login-view,
+    body:not(.show-login):not(.show-admin) #admin-view { display: none; }
+
+    /* ── Shared buttons ─────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; cursor: pointer;
+      border-radius: 12px;
+      font-family: 'Heebo', Arial, sans-serif;
+      font-weight: 700; font-size: .9rem;
+      padding: 10px 22px;
+      transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease, background .15s ease;
+      white-space: nowrap;
+      text-decoration: none;
+      line-height: 1;
+    }
+    .btn:hover:not(:disabled):not([disabled]) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.16);
+    }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: .38; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+    .btn-primary  { background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff; }
+    .btn-ghost    { background: transparent; border: 2px solid var(--purple2); color: var(--purple); }
+    .btn-ghost:hover:not(:disabled) { background: var(--purple2); color: #fff; }
+    .btn-red      { background: #fef2f2; color: #dc2626; border: none; }
+    .btn-red:hover:not(:disabled) { background: #fee2e2; }
+    .btn-green    { background: linear-gradient(135deg, var(--green), var(--teal)); color: #fff; }
+
+    /* ══════════════════════════════════════════════════
+       PUBLIC PAGE
+    ══════════════════════════════════════════════════ */
+    #public-view { min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #34d399 0%, #2dd4bf 35%, #818cf8 70%, #c084fc 100%);
+      padding: 70px 24px 90px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 60%, rgba(255,255,255,.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 85% 20%, rgba(255,255,255,.1)  0%, transparent 45%);
+    }
+    .hero-blob {
+      display: inline-block;
+      font-size: 3.5rem;
+      margin-bottom: 12px;
+      animation: heroFloat 3.5s ease-in-out infinite;
+      position: relative;
+    }
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50%       { transform: translateY(-16px) rotate(3deg); }
+    }
+    .hero h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2rem, 7vw, 4rem);
+      color: #fff;
+      text-shadow: 0 4px 18px rgba(0,0,0,.2);
+      letter-spacing: .5px;
+      position: relative;
+    }
+    .hero-sub {
+      color: rgba(255,255,255,.92);
+      margin-top: 12px;
+      font-size: clamp(.95rem, 2.5vw, 1.15rem);
+      font-weight: 400;
+      position: relative;
+    }
+
+    /* Instruction banner */
+    .instruction {
+      background: linear-gradient(90deg, rgba(139,92,246,.12), rgba(244,114,182,.12));
+      border: 1.5px solid rgba(139,92,246,.25);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin: 32px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: .92rem;
+      color: var(--purple);
+      font-weight: 600;
+    }
+    .instruction .hint-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+    /* Gallery wrapper */
+    .gallery-wrap {
+      flex: 1;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+      width: 100%;
+    }
+
+    /* Sticky action bar */
+    .action-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(248,250,252,.95);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .action-bar h2 { font-size: 1.25rem; font-weight: 800; }
+    .action-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .sel-badge {
+      background: var(--purple);
+      color: #fff;
+      border-radius: 999px;
+      padding: 5px 16px;
+      font-size: .84rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(.85);
+      transition: opacity .2s, transform .2s;
+      pointer-events: none;
+    }
+    .sel-badge.visible { opacity: 1; transform: scale(1); }
+
+    /* Image grid */
+    .img-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .img-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      position: relative;
+      border: 3px solid transparent;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .18s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .img-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .img-card.selected {
+      border-color: var(--purple);
+      box-shadow: 0 0 0 4px rgba(139,92,246,.2), var(--shadow-lg);
+    }
+    .img-card figure { position: relative; padding-bottom: 100%; overflow: hidden; }
+    .img-card figure img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .3s ease;
+    }
+    .img-card:hover figure img { transform: scale(1.04); }
+
+    /* Selection overlay */
+    .sel-overlay {
+      position: absolute; inset: 0;
+      background: rgba(139,92,246,.08);
+      opacity: 0;
+      transition: opacity .18s;
+      pointer-events: none;
+    }
+    .img-card.selected .sel-overlay { opacity: 1; }
+
+    /* Checkmark bubble */
+    .check-bubble {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2.5px solid #ddd;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .18s, border-color .18s, transform .18s;
+      font-size: 15px;
+      color: transparent;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    .img-card.selected .check-bubble {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .img-card .img-name {
+      padding: 10px 13px 11px;
+      font-size: .82rem;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--muted);
+    }
+    .empty-state .empty-icon { font-size: 4.5rem; margin-bottom: 16px; display: block; }
+    .empty-state p { font-size: 1.05rem; line-height: 1.6; }
+
+    /* Bottom send panel */
+    .send-panel {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 200;
+      background: var(--surface);
+      border-top: 2px solid var(--border);
+      box-shadow: 0 -6px 30px rgba(0,0,0,.1);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transform: translateY(100%);
+      transition: transform .3s cubic-bezier(.4,0,.2,1);
+      flex-wrap: wrap;
+    }
+    .send-panel.visible { transform: translateY(0); }
+
+    .send-panel-info { font-size: .92rem; font-weight: 600; color: var(--text); }
+    .send-panel-info span { color: var(--purple); font-size: 1.1rem; font-weight: 800; }
+    .send-panel-btns { display: flex; gap: 10px; align-items: center; }
+
+    /* Page footer */
+    .pub-footer {
+      text-align: center;
+      padding: 24px 20px 32px;
+      border-top: 1px solid var(--border);
+    }
+    .pub-footer a {
+      font-size: .78rem;
+      color: #cbd5e1;
+      text-decoration: none;
+      transition: color .2s;
+    }
+    .pub-footer a:hover { color: var(--purple); }
+
+    /* ══════════════════════════════════════════════════
+       LOGIN PAGE
+    ══════════════════════════════════════════════════ */
+    #login-view {
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #34d399, #2dd4bf 40%, #818cf8 70%, #c084fc);
+    }
+
+    .login-card {
+      background: var(--surface);
+      border-radius: 24px;
+      padding: 52px 44px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 28px 72px rgba(0,0,0,.22);
+      text-align: center;
+    }
+    .login-card .lock-icon { font-size: 3.2rem; margin-bottom: 12px; display: block; }
+    .login-card h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 2rem; color: var(--text); margin-bottom: 6px;
+    }
+    .login-card .login-sub { color: var(--muted); font-size: .9rem; margin-bottom: 32px; }
+
+    .form-field { margin-bottom: 18px; text-align: right; }
+    .form-field label {
+      display: block;
+      font-size: .83rem; font-weight: 700; color: #374151;
+      margin-bottom: 7px; padding-right: 2px;
+    }
+    .form-field input {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      font-size: .98rem;
+      font-family: 'Heebo', Arial, sans-serif;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      /* LTR for username/password */
+      direction: ltr; text-align: left;
+      color: var(--text);
+    }
+    .form-field input:focus {
+      border-color: var(--purple2);
+      box-shadow: 0 0 0 4px rgba(167,139,250,.18);
+    }
+    .form-field input::placeholder { color: #b0b8c8; }
+
+    .login-error {
+      background: #fef2f2; color: #dc2626;
+      border: 1.5px solid #fecaca;
+      border-radius: 10px; padding: 10px 14px;
+      font-size: .86rem; font-weight: 600;
+      margin-bottom: 16px;
+      display: none;
+      text-align: center;
+    }
+    .login-error.show { display: block; }
+
+    .btn-login-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff; border: none;
+      border-radius: 13px;
+      padding: 15px;
+      font-size: 1.05rem;
+      font-family: 'Heebo', Arial, sans-serif; font-weight: 700;
+      cursor: pointer; margin-top: 8px;
+      transition: transform .15s, box-shadow .15s;
+      letter-spacing: .3px;
+    }
+    .btn-login-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(139,92,246,.4);
+    }
+    .btn-login-submit:active { transform: translateY(0); }
+
+    .login-back-link {
+      margin-top: 22px; font-size: .86rem; color: var(--muted);
+    }
+    .login-back-link a { color: var(--purple); font-weight: 700; text-decoration: none; }
+    .login-back-link a:hover { text-decoration: underline; }
+
+    /* ══════════════════════════════════════════════════
+       ADMIN PAGE
+    ══════════════════════════════════════════════════ */
+    #admin-view { min-height: 100vh; background: #f1f5f9; }
+
+    .admin-nav {
+      background: var(--surface);
+      border-bottom: 2px solid var(--border);
+      padding: 0 32px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      position: sticky; top: 0; z-index: 50;
+    }
+    .admin-nav .brand {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.45rem; color: var(--text);
+    }
+    .admin-nav .brand em { color: var(--purple); font-style: normal; }
+    .admin-nav-right { display: flex; gap: 10px; align-items: center; }
+
+    .admin-body { max-width: 1160px; margin: 0 auto; padding: 40px 24px 80px; }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 18px 24px;
+      box-shadow: var(--shadow);
+      flex: 1; min-width: 160px;
+      border-right: 4px solid var(--purple2);
+    }
+    .stat-card .stat-num { font-size: 2rem; font-weight: 800; color: var(--purple); line-height: 1; }
+    .stat-card .stat-lbl { font-size: .82rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2.5px dashed #c4b5fd;
+      border-radius: 20px;
+      background: #faf5ff;
+      padding: 56px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, background .2s, transform .15s;
+      margin-bottom: 40px;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.dragging {
+      border-color: var(--purple);
+      background: #ede9fe;
+      transform: scale(1.005);
+    }
+    .upload-zone .upload-icon { font-size: 3.2rem; margin-bottom: 10px; display: block; }
+    .upload-zone h3 { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .upload-zone p { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .upload-zone .upload-hint {
+      display: inline-block;
+      margin-top: 14px;
+      background: var(--purple);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+    #file-input { display: none; }
+
+    /* Upload progress */
+    .upload-progress {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+    .upload-progress.show { display: block; }
+    .progress-bar-track {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--green), var(--purple));
+      height: 100%;
+      border-radius: 999px;
+      transition: width .2s ease;
+      width: 0%;
+    }
+
+    /* Admin section header */
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+    }
+    .section-header h3 { font-size: 1.15rem; font-weight: 800; }
+
+    /* Admin image grid */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      gap: 20px;
+    }
+
+    .admin-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .2s, box-shadow .2s;
+    }
+    .admin-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+
+    .admin-card figure {
+      position: relative;
+      padding-bottom: 100%;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .admin-card figure img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+    }
+
+    .admin-card .card-footer {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Editable fields inside admin card */
+    .card-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .card-field label {
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    .card-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: .85rem;
+      font-family: 'Heebo', Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      direction: rtl;
+    }
+    .card-field input:focus {
+      border-color: var(--purple2);
+      box-shadow: 0 0 0 3px rgba(167,139,250,.18);
+      background: #fff;
+    }
+    .card-field input.price-input {
+      direction: ltr; text-align: right;
+    }
+    .card-field input::placeholder { color: #b0b8c8; }
+
+    .card-del-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+    .card-del-row .fname {
+      flex: 1;
+      font-size: .73rem; font-weight: 600; color: #b0b8c8;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-left: 8px;
+    }
+    .btn-del {
+      flex-shrink: 0;
+      background: #fef2f2; color: #dc2626;
+      border: none; border-radius: 8px;
+      padding: 5px 11px; font-size: .77rem;
+      font-family: 'Heebo', Arial, sans-serif; font-weight: 700;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-del:hover { background: #fee2e2; }
+
+    /* Public card info area */
+    .img-card .card-info {
+      padding: 10px 13px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .img-card .card-title {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .img-card .card-title.no-title {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .img-card .card-price {
+      font-size: .88rem;
+      font-weight: 800;
+      color: var(--purple);
+    }
+    .img-card .card-price.no-price { display: none; }
+
+    /* ── EmailJS Settings card ───────────────────────── */
+    .settings-card {
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 32px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+    .settings-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: 'Heebo', Arial, sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text);
+      transition: background .15s;
+    }
+    .settings-toggle:hover { background: #f8fafc; }
+    .settings-toggle .s-left { display: flex; align-items: center; gap: 10px; }
+    .settings-toggle .s-status {
+      font-size: .78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .s-status.ok  { background: #dcfce7; color: #16a34a; }
+    .s-status.bad { background: #fef2f2; color: #dc2626; }
+    .settings-body {
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .settings-body.open { display: block; }
+
+    .setup-guide {
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: .84rem;
+      line-height: 1.8;
+      color: #166534;
+    }
+    .setup-guide ol { padding-right: 20px; }
+    .setup-guide a  { color: var(--purple); font-weight: 700; }
+
+    .sfield { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+    .sfield label { font-size: .78rem; font-weight: 700; color: var(--muted); letter-spacing: .3px; }
+    .sfield input {
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: .9rem;
+      font-family: 'Heebo', Arial, sans-serif;
+      direction: ltr;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+      color: var(--text);
+    }
+    .sfield input:focus {
+      border-color: var(--purple2);
+      box-shadow: 0 0 0 3px rgba(167,139,250,.18);
+    }
+    .btn-save-settings {
+      margin-top: 14px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 24px;
+      font-family: 'Heebo', Arial, sans-serif;
+      font-weight: 700;
+      font-size: .9rem;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .btn-save-settings:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(139,92,246,.35); }
+
+    /* ── Fallback modal ──────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.5);
+      backdrop-filter: blur(4px);
+      z-index: 8000;
+      display: flex; align-items: center; justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-box {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 24px 64px rgba(0,0,0,.25);
+      transform: translateY(20px);
+      transition: transform .25s;
+    }
+    .modal-overlay.open .modal-box { transform: translateY(0); }
+    .modal-box h3 { font-size: 1.15rem; font-weight: 800; margin-bottom: 8px; }
+    .modal-box p  { font-size: .88rem; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+    .modal-textarea {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: .88rem;
+      font-family: 'Heebo', Arial, sans-serif;
+      resize: none;
+      outline: none;
+      background: #f8fafc;
+      color: var(--text);
+      direction: rtl;
+      line-height: 1.6;
+    }
+    .modal-footer {
+      display: flex; gap: 10px; justify-content: flex-end;
+      margin-top: 14px; flex-wrap: wrap;
+    }
+
+    /* Admin empty */
+    .admin-empty {
+      grid-column: 1/-1;
+      text-align: center; padding: 60px 20px; color: #94a3b8;
+    }
+    .admin-empty .ico { font-size: 3.5rem; margin-bottom: 14px; display: block; }
+
+    /* ── Toast ─────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 90px; left: 50%;
+      transform: translateX(-50%) translateY(30px);
+      background: #0f172a;
+      color: #fff;
+      border-radius: 14px;
+      padding: 12px 24px;
+      font-weight: 700; font-size: .9rem;
+      z-index: 9999;
+      opacity: 0;
+      transition: opacity .25s, transform .25s;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Responsive ─────────────────────────────── */
+    @media (max-width: 600px) {
+      .login-card { padding: 38px 24px; }
+      .img-grid, .admin-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .admin-nav { padding: 0 16px; }
+      .send-panel { flex-direction: column; align-items: stretch; }
+      .send-panel-btns { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     PUBLIC VIEW
+══════════════════════════════════════ -->
+<div id="public-view">
+
+  <!-- Hero -->
+  <header class="hero">
+    <span class="hero-blob">🫧</span>
+    <h1>הגעתם לונטורה סליים</h1>
+    <p class="hero-sub">גלריית הסליימים שלנו — בחרו מה שאהבתם ושלחו לנו!</p>
+  </header>
+
+  <!-- Gallery -->
+  <main class="gallery-wrap">
+    <div class="action-bar">
+      <h2>הגלריה שלנו</h2>
+      <div class="action-bar-right">
+        <span class="sel-badge" id="sel-badge">0 נבחרו</span>
+        <button class="btn btn-ghost" id="btn-clear-pub" onclick="clearSelection()" style="display:none">✕ נקה</button>
+      </div>
+    </div>
+
+    <div class="instruction" id="pub-instruction">
+      <span class="hint-icon">👆</span>
+      <span>לחצו על תמונה לבחירה — ניתן לבחור יותר מאחת. כשתסיימו, לחצו על "שלח רשימה".</span>
+    </div>
+
+    <div class="img-grid" id="pub-grid" style="margin-top:28px"></div>
+
+  </main>
+
+  <footer class="pub-footer">
+    <a href="#" onclick="showLogin(); return false;" id="admin-link">כניסת אדמין</a>
+  </footer>
+</div>
+
+<!-- Floating send panel -->
+<div class="send-panel" id="send-panel">
+  <div class="send-panel-info">
+    בחרת <span id="panel-count">0</span> סליימים
+  </div>
+  <div class="send-panel-btns">
+    <button class="btn btn-ghost" onclick="clearSelection()">נקה בחירה</button>
+    <button class="btn btn-primary" onclick="sendMail()">✉️&nbsp; שלח רשימה לסול</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LOGIN VIEW
+══════════════════════════════════════ -->
+<div id="login-view">
+  <div class="login-card">
+    <span class="lock-icon">🔐</span>
+    <h2>כניסת אדמין</h2>
+    <p class="login-sub">ניהול גלריית ונטורה סליים</p>
+
+    <div class="login-error" id="login-error">שם משתמש או סיסמה שגויים ❌</div>
+
+    <div class="form-field">
+      <label for="inp-user">שם משתמש</label>
+      <input id="inp-user" type="text" placeholder="admin"
+             autocomplete="off" spellcheck="false"
+             onkeydown="if(event.key==='Enter') focusPass()" />
+    </div>
+
+    <div class="form-field">
+      <label for="inp-pass">סיסמה</label>
+      <input id="inp-pass" type="password" placeholder="••••••••"
+             autocomplete="off"
+             onkeydown="if(event.key==='Enter') doLogin()" />
+    </div>
+
+    <button class="btn-login-submit" onclick="doLogin()">כניסה →</button>
+
+    <p class="login-back-link">
+      <a href="#" onclick="showPublic(); return false;">← חזרה לדף הראשי</a>
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     ADMIN VIEW
+══════════════════════════════════════ -->
+<div id="admin-view">
+  <nav class="admin-nav">
+    <div class="brand">ונטורה סליים <em>| ניהול</em></div>
+    <div class="admin-nav-right">
+      <button class="btn btn-ghost" onclick="showPublic()" style="font-size:.85rem;padding:8px 16px">
+        👁&nbsp; דף ראשי
+      </button>
+      <button class="btn btn-red" onclick="doLogout()" style="font-size:.85rem;padding:8px 16px">
+        התנתק
+      </button>
+    </div>
+  </nav>
+
+  <div class="admin-body">
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-num" id="stat-count">0</div>
+        <div class="stat-lbl">תמונות בגלריה</div>
+      </div>
+    </div>
+
+    <!-- EmailJS Settings -->
+    <div class="settings-card">
+      <button class="settings-toggle" onclick="toggleSettings()">
+        <span class="s-left">⚙️ הגדרות שליחת מייל (EmailJS)</span>
+        <span class="s-status bad" id="settings-status">לא מוגדר</span>
+      </button>
+      <div class="settings-body" id="settings-body">
+        <div class="setup-guide">
+          <strong>הגדרה חד-פעמית — 2 דקות:</strong>
+          <ol>
+            <li>היכנסו ל-<a href="https://web3forms.com" target="_blank" rel="noopener">web3forms.com</a></li>
+            <li>הכניסו את הכתובת <strong>solventura1215@gmail.com</strong> בשדה וקחו Enter</li>
+            <li>פתחו את המייל שנשלח אל solventura1215@gmail.com ולחצו <strong>Confirm</strong></li>
+            <li>העתיקו את ה-<strong>Access Key</strong> שמופיע על המסך</li>
+            <li>הדביקו אותו למטה ולחצו שמור — זהו!</li>
+          </ol>
+        </div>
+        <div class="sfield">
+          <label>ACCESS KEY (Web3Forms)</label>
+          <input id="w3f-key" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+        </div>
+        <button class="btn-save-settings" onclick="saveSettings()">💾 שמור הגדרות</button>
+      </div>
+    </div>
+
+    <!-- Upload zone -->
+    <div class="upload-zone" id="upload-zone"
+         onclick="document.getElementById('file-input').click()"
+         ondragover="onDragOver(event)"
+         ondragleave="onDragLeave(event)"
+         ondrop="onDrop(event)">
+      <span class="upload-icon">📤</span>
+      <h3>גרור תמונות לכאן או לחץ לבחירה</h3>
+      <p>JPG · PNG · WEBP · GIF · HEIC<br/>ניתן להעלות מספר תמונות בו-זמנית</p>
+      <span class="upload-hint">+ בחר תמונות</span>
+    </div>
+    <input type="file" id="file-input" accept="image/*" multiple
+           onchange="handleUpload(this.files)" />
+
+    <!-- Upload progress bar -->
+    <div class="upload-progress" id="upload-progress">
+      <div style="font-size:.88rem;font-weight:700;color:var(--purple)">מעלה תמונות... <span id="prog-text"></span></div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="prog-fill"></div></div>
+    </div>
+
+    <!-- Grid header -->
+    <div class="section-header">
+      <h3>תמונות בגלריה</h3>
+      <button class="btn btn-red" style="font-size:.85rem;padding:8px 16px" onclick="deleteAll()">
+        🗑&nbsp; מחק הכל
+      </button>
+    </div>
+
+    <div class="admin-grid" id="admin-grid"></div>
+
+  </div>
+</div>
+
+<!-- Fallback modal (shown when EmailJS not configured) -->
+<div class="modal-overlay" id="fallback-modal" onclick="closeFallbackModal(event)">
+  <div class="modal-box">
+    <h3>📋 רשימת הסליימים שנבחרו</h3>
+    <p>העתיקי את הטקסט מטה ושלחי אותו ידנית לסול בוואטסאפ או מייל.<br/>
+    להגדרת שליחה אוטומטית — היכנסי לאדמין ← הגדרות מייל.</p>
+    <textarea class="modal-textarea" id="fallback-text" rows="8" readonly></textarea>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeFallbackModal()">סגור</button>
+      <button class="btn btn-primary" onclick="copyFallbackText()">📋 העתק טקסט</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+
+<script>
+/* ================================================================
+   CONFIG
+================================================================ */
+const CREDS   = { user: 'admin', pass: 'ventura1215' };
+const MAIL_TO = 'solventura1215@gmail.com';
+
+/* ================================================================
+   STATE
+================================================================ */
+let images   = [];        // [{ id, name, title, price }]
+let selected = new Set(); // Set of id strings
+
+/* ================================================================
+   API
+================================================================ */
+async function fetchImages() {
+  try {
+    const res = await fetch('/api/images');
+    if (!res.ok) throw new Error('fetch failed');
+    const data = await res.json();
+    images = data.images;
+  } catch {
+    images = [];
+  }
+}
+
+/* ================================================================
+   VIEW ROUTING  (body class drives CSS)
+================================================================ */
+function showPublic() {
+  document.body.className = '';
+  renderPublic();
+}
+
+function showLogin() {
+  document.body.className = 'show-login';
+  document.getElementById('inp-user').value = '';
+  document.getElementById('inp-pass').value = '';
+  document.getElementById('login-error').classList.remove('show');
+  setTimeout(() => document.getElementById('inp-user').focus(), 80);
+}
+
+async function showAdmin() {
+  document.body.className = 'show-admin';
+  const grid = document.getElementById('admin-grid');
+  grid.innerHTML = '<div class="admin-empty"><span class="ico">⏳</span><p>טוען תמונות...</p></div>';
+  document.getElementById('stat-count').textContent = '...';
+  await fetchImages();
+  renderAdmin();
+}
+
+/* ================================================================
+   AUTH
+================================================================ */
+function focusPass() { document.getElementById('inp-pass').focus(); }
+
+function doLogin() {
+  const u = document.getElementById('inp-user').value.trim();
+  const p = document.getElementById('inp-pass').value;
+  const errEl = document.getElementById('login-error');
+
+  if (u === CREDS.user && p === CREDS.pass) {
+    errEl.classList.remove('show');
+    showAdmin();
+  } else {
+    errEl.classList.add('show');
+    document.getElementById('inp-pass').value = '';
+    document.getElementById('inp-pass').focus();
+  }
+}
+
+function doLogout() {
+  showPublic();
+}
+
+/* ================================================================
+   PUBLIC GALLERY — RENDER
+================================================================ */
+function renderPublic() {
+  selected.clear();
+  updateSelUI();
+
+  const grid = document.getElementById('pub-grid');
+
+  if (!images.length) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <span class="empty-icon">🫙</span>
+        <p>הגלריה עדיין ריקה — חזרו בקרוב! 💚</p>
+      </div>`;
+    document.getElementById('pub-instruction').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('pub-instruction').style.display = 'flex';
+  grid.innerHTML = images.map(img => {
+    const title   = img.title  ? img.title  : img.name;
+    const hasTitle = !!img.title;
+    const price   = img.price  ? '₪' + img.price : '';
+    return `
+    <div class="img-card" id="card-${img.id}" onclick="toggleSelect('${img.id}')">
+      <div class="sel-overlay"></div>
+      <div class="check-bubble">✓</div>
+      <figure>
+      <img src="/api/images/${img.id}/content" alt="${esc(title)}" loading="lazy" decoding="async" />
+      </figure>
+      <div class="card-info">
+        <div class="card-title ${hasTitle ? '' : 'no-title'}" title="${esc(title)}">${esc(title)}</div>
+        <div class="card-price ${price ? '' : 'no-price'}">${esc(price)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ================================================================
+   SELECTION
+================================================================ */
+function toggleSelect(id) {
+  const card = document.getElementById('card-' + id);
+  if (!card) return;
+  if (selected.has(id)) {
+    selected.delete(id);
+    card.classList.remove('selected');
+  } else {
+    selected.add(id);
+    card.classList.add('selected');
+  }
+  updateSelUI();
+}
+
+function clearSelection() {
+  selected.forEach(id => {
+    document.getElementById('card-' + id)?.classList.remove('selected');
+  });
+  selected.clear();
+  updateSelUI();
+}
+
+function updateSelUI() {
+  const n = selected.size;
+
+  // Badge
+  const badge = document.getElementById('sel-badge');
+  badge.textContent = n + (n === 1 ? ' נבחרה' : ' נבחרו');
+  badge.classList.toggle('visible', n > 0);
+
+  // Clear button
+  document.getElementById('btn-clear-pub').style.display = n ? 'inline-flex' : 'none';
+
+  // Floating send panel
+  const panel = document.getElementById('send-panel');
+  panel.classList.toggle('visible', n > 0);
+  document.getElementById('panel-count').textContent = n;
+}
+
+/* ================================================================
+   WEB3FORMS SETTINGS  (one key only — no template needed)
+================================================================ */
+const SETTINGS_KEY = 'ventura_slime_w3f';
+let w3fKey = '';
+
+function loadSettings() {
+  w3fKey = localStorage.getItem(SETTINGS_KEY) || '';
+  updateSettingsUI();
+}
+
+function saveSettings() {
+  w3fKey = (document.getElementById('w3f-key').value || '').trim();
+  localStorage.setItem(SETTINGS_KEY, w3fKey);
+  updateSettingsUI();
+  showToast(w3fKey ? '✅ הגדרות נשמרו' : '⚠️ המפתח ריק');
+}
+
+function updateSettingsUI() {
+  const ok = !!w3fKey;
+  const statusEl = document.getElementById('settings-status');
+  if (statusEl) {
+    statusEl.textContent = ok ? 'מוגדר ✓' : 'לא מוגדר';
+    statusEl.className   = 's-status ' + (ok ? 'ok' : 'bad');
+  }
+  const inp = document.getElementById('w3f-key');
+  if (inp) inp.value = w3fKey;
+}
+
+function toggleSettings() {
+  document.getElementById('settings-body').classList.toggle('open');
+  updateSettingsUI();
+}
+
+/* ================================================================
+   BUILD MESSAGE
+================================================================ */
+function buildMessage() {
+  const sel = images.filter(img => selected.has(img.id));
+  const lines = sel.map((img, i) => {
+    const title = (img.title || img.name).trim();
+    const price = (img.price || '').trim();
+    return price
+      ? `${i + 1}. ${title}  |  מחיר: ₪${price}`
+      : `${i + 1}. ${title}`;
+  });
+  return lines.join('\n');
+}
+
+/* ================================================================
+   SEND EMAIL  — Web3Forms (fetch POST, no template needed)
+================================================================ */
+async function sendMail() {
+  if (!selected.size) return;
+
+  const list    = buildMessage();
+  const message = `שלום סול!\n\nבחרתי את הסליימים הבאים:\n\n${list}\n\nתודה! 🫧`;
+
+  // ── No key yet → show copyable fallback modal ──
+  if (!w3fKey) {
+    openFallbackModal(message);
+    return;
+  }
+
+  // ── Web3Forms POST ──
+  const sendBtn = document.querySelector('#send-panel .btn-primary');
+  if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '⏳ שולח...'; }
+
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        access_key:  w3fKey,
+        subject:     'בחירת סליימים מגלריית ונטורה סליים 💚',
+        from_name:   'ונטורה סליים',
+        message:     message,    // ← full content, no template variable needed
+        botcheck:    ''          // honeypot field
+      })
+    });
+
+    const json = await res.json();
+
+    if (json.success) {
+      showToast('✅ המייל נשלח לסול בהצלחה!');
+      clearSelection();
+    } else {
+      throw new Error(json.message || 'שגיאה');
+    }
+  } catch (err) {
+    console.error('Web3Forms error:', err);
+    showToast('❌ שגיאה בשליחה — נסה שוב');
+    openFallbackModal(message);   // show fallback so content isn't lost
+  } finally {
+    if (sendBtn) {
+      sendBtn.disabled  = false;
+      sendBtn.innerHTML = '✉️&nbsp; שלח רשימה לסול';
+    }
+  }
+}
+
+/* ================================================================
+   FALLBACK MODAL
+================================================================ */
+function openFallbackModal(text) {
+  document.getElementById('fallback-text').value = text;
+  document.getElementById('fallback-modal').classList.add('open');
+}
+
+function closeFallbackModal(event) {
+  if (event && event.target !== document.getElementById('fallback-modal')) return;
+  document.getElementById('fallback-modal').classList.remove('open');
+}
+
+function copyFallbackText() {
+  const ta = document.getElementById('fallback-text');
+  ta.select();
+  try {
+    navigator.clipboard.writeText(ta.value).catch(() => document.execCommand('copy'));
+  } catch { document.execCommand('copy'); }
+  showToast('✅ הטקסט הועתק!');
+}
+
+/* ================================================================
+   ADMIN — RENDER
+================================================================ */
+function renderAdmin() {
+  const grid = document.getElementById('admin-grid');
+  document.getElementById('stat-count').textContent = images.length;
+
+  if (!images.length) {
+    grid.innerHTML = `
+      <div class="admin-empty">
+        <span class="ico">📭</span>
+        <p>עדיין לא הועלו תמונות לגלריה</p>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = images.map(img => `
+    <div class="admin-card">
+      <figure>
+        <img src="/api/images/${img.id}/content" alt="${esc(img.title || img.name)}" loading="lazy" decoding="async" />
+      </figure>
+      <div class="card-footer">
+        <div class="card-field">
+          <label>כותרת</label>
+          <input type="text"
+                 value="${esc(img.title || '')}"
+                 placeholder="הזן כותרת לסליים..."
+                 oninput="updateField('${img.id}', 'title', this.value)"
+                 onblur="saveField('${img.id}')" />
+        </div>
+        <div class="card-field">
+          <label>מחיר (₪)</label>
+          <input type="number" min="0" step="0.5"
+                 class="price-input"
+                 value="${esc(img.price || '')}"
+                 placeholder="0"
+                 oninput="updateField('${img.id}', 'price', this.value)"
+                 onblur="saveField('${img.id}')" />
+        </div>
+        <div class="card-del-row">
+          <span class="fname" title="${esc(img.name)}">${esc(img.name)}</span>
+          <button class="btn-del" onclick="deleteImage('${img.id}')">🗑 מחק</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ================================================================
+   UPLOAD
+================================================================ */
+async function handleUpload(fileList) {
+  const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+  if (!files.length) { showToast('⚠️ לא נבחרו קבצי תמונה'); return; }
+
+  const progressEl = document.getElementById('upload-progress');
+  const progFill   = document.getElementById('prog-fill');
+  const progText   = document.getElementById('prog-text');
+
+  progressEl.classList.add('show');
+  progFill.style.width = '0%';
+
+  let done = 0, failed = 0;
+
+  for (const file of files) {
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const res = await fetch('/api/images', { method: 'POST', body: formData });
+      if (!res.ok) throw new Error('upload failed');
+
+      const data = await res.json();
+      images.push({ id: data.id, name: data.name, title: '', price: '' });
+      done++;
+    } catch {
+      failed++;
+    }
+
+    const pct = Math.round((done + failed) / files.length * 100);
+    progFill.style.width = pct + '%';
+    progText.textContent = (done + failed) + ' / ' + files.length;
+  }
+
+  setTimeout(() => {
+    progressEl.classList.remove('show');
+    progFill.style.width = '0%';
+  }, 600);
+
+  if (failed === 0) {
+    showToast('✅ ' + done + (done === 1 ? ' תמונה הועלתה בהצלחה' : ' תמונות הועלו בהצלחה'));
+  } else if (done === 0) {
+    showToast('❌ שגיאה בהעלאת הקבצים');
+  } else {
+    showToast('⚠️ ' + done + ' הועלו, ' + failed + ' נכשלו');
+  }
+
+  renderAdmin();
+  document.getElementById('file-input').value = '';
+}
+
+function onDragOver(e)  {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.add('dragging');
+}
+function onDragLeave(e) {
+  const zone = document.getElementById('upload-zone');
+  if (zone.contains(e.relatedTarget)) return;
+  zone.classList.remove('dragging');
+}
+function onDrop(e) {
+  e.preventDefault();
+  document.getElementById('upload-zone').classList.remove('dragging');
+  handleUpload(e.dataTransfer.files);
+}
+
+/* ================================================================
+   UPDATE FIELD  (title / price — live, saves on blur via API)
+================================================================ */
+function updateField(id, field, value) {
+  const img = images.find(i => i.id === id);
+  if (img) img[field] = value;
+}
+
+async function saveField(id) {
+  const img = images.find(i => i.id === id);
+  if (!img) return;
+  try {
+    await fetch('/api/images/' + id, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: img.title, price: img.price }),
+    });
+  } catch {
+    showToast('❌ שגיאה בשמירה');
+  }
+}
+
+/* ================================================================
+   DELETE
+================================================================ */
+async function deleteImage(id) {
+  if (!confirm('למחוק את התמונה הזו מהגלריה?')) return;
+  try {
+    const res = await fetch('/api/images/' + id, { method: 'DELETE' });
+    if (!res.ok) throw new Error('delete failed');
+    images = images.filter(img => img.id !== id);
+    renderAdmin();
+    showToast('🗑 התמונה נמחקה');
+  } catch {
+    showToast('❌ שגיאה במחיקה');
+  }
+}
+
+async function deleteAll() {
+  if (!images.length) return;
+  if (!confirm('למחוק את כל ' + images.length + ' התמונות מהגלריה?')) return;
+  try {
+    const res = await fetch('/api/images', { method: 'DELETE' });
+    if (!res.ok) throw new Error('delete all failed');
+    images = [];
+    renderAdmin();
+    showToast('🗑 כל התמונות נמחקו');
+  } catch {
+    showToast('❌ שגיאה במחיקה');
+  }
+}
+
+/* ================================================================
+   UTILS
+================================================================ */
+function esc(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+let toastTimer;
+function showToast(msg) {
+  clearTimeout(toastTimer);
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+/* ================================================================
+   BOOT
+================================================================ */
+(async () => {
+  loadSettings();
+  document.getElementById('pub-grid').innerHTML = `
+    <div class="empty-state">
+      <span class="empty-icon">⏳</span>
+      <p>טוען גלריה...</p>
+    </div>`;
+  await fetchImages();
+  renderPublic();
+})();
+</script>
+</body>
+</html>
